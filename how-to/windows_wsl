@@ -1,0 +1,38 @@
+Open terminal NOT ADMIN
+
+https://learn.microsoft.com/en-us/windows/wsl/install
+Remove any older versions
+wsl --unregister 
+
+wsl --install
+
+sudo apt update
+sudo apt upgrade
+
+Ubuntu version
+lsb_release -a
+
+wsl --shutdown
+Warning exit in wsl is not a shutdown
+wsl --list --running
+
+ping efmer.com
+sudo nano /etc/resolv.conf
+nameserver 8.8.8.8
+
+sudo nano /etc/wsl.conf
+[network]
+generateResolvConf = false
+[boot]
+systemd=true
+
+Graphical desktop
+https://wsl-ui.octasoft.co.uk/blog/wsl2-ubuntu-desktop-xrdp#xfce
+
+install firefox
+sudo apt install firefox
+
+https://code.visualstudio.com/docs/remote/wsl
+https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl
+
+F1 WSL 

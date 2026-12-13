@@ -63,7 +63,7 @@ class SendEmail
 
   send(rules, eSubject, eBody)
   {
-    sendEmail(rules, eSubject, eBody) 
+    sendEmail(rules, eSubject, eBody, false) 
   }
 
   setTheme(css)
@@ -186,14 +186,14 @@ function testEmail(gb,item)
         let subject = 'BoincTasks Js Test';
         let body = 'This is a test message from BoincTasks Js!'
         gb.rules.email = item;        
-        sendEmail(gb.rules,subject,body);
+        sendEmail(gb.rules,subject,body, true);
     } catch (error) {
         logging.logError('SendEmail,testEmail', error);         
     }
 
 }
 
-function sendEmail(rules, eSubject, eBody)
+function sendEmail(rules, eSubject, eBody, bDebug)
 {
     let nodemailer = require('nodemailer');
     let transporter = null;
@@ -201,14 +201,17 @@ function sendEmail(rules, eSubject, eBody)
         let email = rules.email.email;
         let passWord = rules.email.passWord;
         let send = rules.email.send;
-
-        let data = rules.email.data;
+        let data = rules.emaildata;
         if (data == undefined)
         {
             data = null;
         }
         if (data === null)
         {
+            if (bDebug)
+            {
+                logging.logDebug("Test email (gmail), emailUser: " + email + " ,pass: " + passWord);   
+            }
             transporter = nodemailer.createTransport({
                 service: 'gmail',
                 auth: {
@@ -219,6 +222,10 @@ function sendEmail(rules, eSubject, eBody)
         }
         else
         {
+            if (bDebug)
+            {
+                logging.logDebug("Test email, emailUser: " + email + " ,pass: " + passWord + " ,host: " + data.host + " ,port: " + data.port);   
+            }            
             transporter = nodemailer.createTransport({
                 host: data.host,
                 port: data.port,
@@ -293,7 +300,7 @@ function parseEmail(gb,xml)
                 item.port = emaildata.port[0];
                 item.secure = emaildata.secure[0];
                 item.tls = emaildata.tls[0];
-                gb.rules.email.data = item;
+                gb.rules.emaildata = item;
                 var ii =1;
             }
             else

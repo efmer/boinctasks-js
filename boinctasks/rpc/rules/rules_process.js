@@ -23,6 +23,7 @@ const functions = new Functions();
 const constants = require('./rules_constants');
 const State = require('../misc/state');
 const conState = new State();
+const btC = require('../functions/btconstants');
 
 const ConnectionsSend = require('../misc/connections_send_command');
 const connectionsSend = new ConnectionsSend();
@@ -83,7 +84,11 @@ class RulesProcess{
         let ruleLen = con.rules.list.length;
         if (ruleLen === null) continue;
 
-        if (con.rules.auth === con.auth)  continue;
+        if (con.rules.auth === con.auth)
+        {
+          continue;
+        }
+        // Connection changed
         con.rules.auth = con.auth;
         for (let r=0;r<ruleLen;r++)
         {
@@ -128,8 +133,7 @@ class RulesProcess{
       }      
       if (bShowAlert)
       {
-        gb.mainWindow.hide();        
-        gb.mainWindow.show();
+        logging.showLog(btC.LOGGING_RULES,gb.theme);
         logging.logRules("Trigger: Connection rule, Action: alert");
       }      
     } catch (error) {
