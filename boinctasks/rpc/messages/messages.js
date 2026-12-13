@@ -21,6 +21,21 @@ const functions = new Functions();
 const Logging = require('../functions/logging');
 const logging = new Logging();
 
+// Only use an incremental request after checking the buffer on this socket.
+const syncedSockets = new WeakSet();
+
+function sameRun(con, incoming)
+{
+    // The Messages tab can sort the cached rows in place.
+    let bySeqno = new Map(incoming.map(item => [item.seqno, item]));
+    if (!bySeqno.has(con.msgSeqnoHigh)) return false;
+    return con.messages.msgTable.every(cached => {
+        let item = bySeqno.get(cached.seqno);
+        return !item || (item.time === cached.time && item.body === cached.body &&
+            item.project === cached.project && item.pri === cached.pri);
+    });
+}
+
 class MessageItems
 {
     add(con, messages)
@@ -28,34 +43,15 @@ class MessageItems
         try 
         {
             this.msg = messages.msg;
-            if (this.msg === void 0) return null;
+            if (!Array.isArray(this.msg) || this.msg.length === 0) return null;
             let len = this.msg.length;
-            let conMsg = con.messages;
-            let seqnoPrevHigh = 1;
-            let seqnoHigh = 1;
-            let i = 0;
-            if (functions.isDefined(conMsg))
-            {
-                this.msgTable = conMsg.msgTable;
-                if (len > 0)
-                {
-                    seqnoHigh = parseInt(this.msg[len-1].seqno);
-                }
-                seqnoPrevHigh = con.msgSeqnoHigh;
-            }
-            else
-            {
-                con.msgSeqnoHigh = 0; 
-                this.msgTable = [];
-            }
-
-            let seqno = seqnoHigh;
-            let bAdd = false;
-            for (i; i< len; i++)
+            let incoming = [];
+            for (let i=0; i<len; i++)
             {
                 let item = this.msg[i];
                 let time = parseInt(item.time);
-                seqno = parseInt(item.seqno); 
+                let seqno = parseInt(item.seqno);
+                if (!Number.isInteger(seqno) || seqno < 1 || !Number.isInteger(time)) return null;
                 let timeS = functions.getFormattedTime(time);
                 let messageItem = new Object();
                 messageItem.computer = con.computerName;                
@@ -66,43 +62,33 @@ class MessageItems
                 messageItem.timeS = timeS;
                 messageItem.body = item.body.toString();
 
-                this.msgTable.push(messageItem);
-                bAdd = true;
-                con.msgSeqnoAdded = seqno;
+                incoming.push(messageItem);
             }
-            
-            if (bAdd)            
-            {                             
-                let sLen = this.msgTable.length;
-                if (sLen > 0)
+
+            this.msgTable = incoming;
+            if (con.messages != null && con.msgSeqnoHigh > 0)
+            {
+                if (syncedSockets.has(con.client_socket))
                 {
-                    let seqArray = [];
-                    for (let s=0;s<sLen;s++)
-                    {
-                        seqArray.push(parseInt(this.msgTable[s].seqno));
-                    }
-                    seqArray.sort(sortSeqCompare);  // sort the list because it may be out of sequence.
-
-                    // Check for a gap in the sequence.
-                    let sSeqNo = seqArray[0];
-                    for (let s=1;s<sLen;s++)
-                    {
-                        let sSeqRead = seqArray[s];
-                        let sSeqOffset = Math.abs(sSeqRead - sSeqNo);
-                        if (sSeqOffset !== 1)
-                        {
-                            // something is wrong
-                            con.msgSeqnoHigh = 0; 
-                            this.msgTable = [];
-                            return null;                    
-                        }
-                        sSeqNo = seqArray[s];                    
-                    }
+                    this.msgTable = con.messages.msgTable.concat(incoming);
                 }
-                else seqno = 0;                
-            }        
+                else if (sameRun(con, incoming))
+                {
+                    // Preserve older rows that BOINC has discarded from its buffer.
+                    let newer = incoming.filter(item => item.seqno > con.msgSeqnoHigh);
+                    this.msgTable = con.messages.msgTable.concat(newer);
+                }
+            }
 
-            con.msgSeqnoHigh = seqno;
+            // Check for a gap in the sequence. The displayed table may be sorted.
+            let seqArray = this.msgTable.map(item => item.seqno).sort(sortSeqCompare);
+            for (let s=1; s<seqArray.length; s++)
+            {
+                if (seqArray[s] !== seqArray[s-1] + 1) return null;
+            }
+            con.msgSeqnoHigh = seqArray[seqArray.length-1];
+            con.msgSeqnoAdded = con.msgSeqnoHigh;
+            return this.msgTable;
         } catch (error) {
             logging.logError('Messages,add', error);             
             return null;
@@ -123,14 +109,13 @@ class Messages{
             con.client_completeData = "";
             var messages = con.messages;
             let request = '';
-            if (messages == null)
+            if (messages == null || con.msgSeqnoHigh < 1 || !syncedSockets.has(con.client_socket))
             {
                 request = "<get_messages/>\n";
             }
             else
             {
-                let seqno = con.msgSeqnoHigh; //messages.seqno-1; xxxx
-                if (seqno < 1) seqno = 1;
+                let seqno = con.msgSeqnoHigh;
                 request = "<get_messages><seqno>" + seqno + "</seqno></get_messages>";           
             }
             functions.sendRequest(con.client_socket, request);            
@@ -148,18 +133,32 @@ function messagesData()
     try 
     {                  
         var messages = parseMessages(this.client_completeData);
-        if (messages == null)
+        if (messages == null || (messages.msg == null &&
+            (typeof messages !== 'string' || messages.trim() !== '')))
         {
-            this.messages = null;
             this.mode = 'empty';
             return;
         }
         if (messages.msg != void 0)
         {
             var messageItems = new MessageItems();
-            messageItems.add(this, messages)
-            this.messages = messageItems;  
+            if (messageItems.add(this, messages) == null)
+            {
+                // Retry a full request, including message 1, after a sequence gap.
+                syncedSockets.delete(this.client_socket);
+                this.mode = 'empty';
+                return;
+            }
+            this.messages = messageItems;
         }
+        else if (!syncedSockets.has(this.client_socket))
+        {
+            // Only a full reply can tell us that the client buffer is empty.
+            this.messages = null;
+            this.msgSeqnoHigh = 0;
+            this.msgSeqnoAdded = 0;
+        }
+        syncedSockets.add(this.client_socket);
         this.mode = "OK";
     } catch (error) {
         logging.logError('Messages,messagesData', error);           

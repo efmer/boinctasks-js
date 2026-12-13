@@ -38,13 +38,6 @@ class BtSocket{
 
         con.client_socket.on('connect',function(){
             this.connected = true;
-            // A restarted BOINC client can reuse message sequence numbers.
-            if (this === con.client_socket && con.messages != null)
-            {
-                con.messages = null;
-                con.msgSeqnoHigh = 0;
-                con.msgSeqnoAdded = 0;
-            }
         });
 
         con.client_socket.on('data', function(data) {
