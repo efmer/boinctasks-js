@@ -1218,11 +1218,8 @@ function getVersion()
 {
   let version = app.getVersion();
   let split = version.split('.');
-  let versionS = split[0] + '.' + split[1];
-  if (split[2] != "0")
-  {
-    versionS += "." + split[2];
-  }
+  let versionS = split[0] + '.' + split[1]  + "." + split[2];
+  
   return versionS;
 }
 

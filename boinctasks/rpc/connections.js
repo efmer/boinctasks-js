@@ -87,6 +87,7 @@ const btC = require('./functions/btconstants');
 const btconstants = require('./functions/btconstants');
 
 const v8 = require('node:v8');
+const { color } = require('highcharts');
 
 let gClassAcountManager = null;
 let gClassAddProject = null;
@@ -1595,6 +1596,8 @@ function newCon()
     con.authRetry = 0;
     con.authTimeout = 0;
     con.lostConnection = false;
+    con.messagesEmptyCount = 0;
+    con.messagesReloadAll = false;
     con.error = '';
     con.boinc = ''; 
     con.platform = '';
@@ -2132,6 +2135,7 @@ function busyConnectionsReady()
                     con.auth = false; // busy timeout = lost connected
                     con.lostConnection = true;
                     logging.log(btC.TL.MSG_GENERAL.MSG_COMPUTER_LOST + " " + con.ip + ", " + con.computerName); 
+                    con.messages = null;
                 }
             }
         }

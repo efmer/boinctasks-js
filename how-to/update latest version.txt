@@ -1,11 +1,21 @@
 Electron
 npm install electron@latest
 
-npm install electron-builder@latest
-
-npm install electron-packager@latest
 
 
-nodemailer
+
+npm install --save-dev @electron/packager
+
 
 npm install nodemailer@latest
+npm install electron-builder@latest --save-dev
+
+
+npm install -g npm@latest
+
+npm install -g n
+n lts
+n prune
+
+// to check if current
+npx npm-check-updates -u

@@ -1,3 +1,5 @@
+// Windows desktop https://www.nextofwindows.com/how-to-enable-wsl2-ubuntu-gui-and-use-rdp-to-remote
+
 // Update node and npm
 
 !! same as Windows
