@@ -6,16 +6,15 @@
   "author": "eFMer <boinc@efmer.com>",
   "url": "https://efmer.com/",
   "license": "GPL-3.0-or-later",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "BoincTasks Js the best way to view BOINC",
   "copyright": "Copyright © 2026 ${author}",
   "main": "main.js",
   "scripts": {
-    "package-winarm": "electron-packager . boinctasksjs  --executableName=boinctasksjs  --ignore=^/private --ignore=^/out --ignore=^/dist --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=./appicons/icons/win/icon.ico  --overwrite --asar --platform=win32 --arch=arm64  --prune=true --out=out/winarm --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
-    "package-win32": "electron-packager  . boinctasksjs  --executableName=boinctasksjs  --ignore=^/private --ignore=^/out --ignore=^/dist --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=./appicons/icons/win/icon.ico  --overwrite --asar --platform=win32 --arch=ia32   --prune=true --out=out/win32  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
-    "package-win64": "electron-packager  . boinctasksjs  --executableName=boinctasksjs  --ignore=^/private --ignore=^/out --ignore=^/dist --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=./appicons/icons/win/icon.ico  --overwrite --asar --platform=win32 --arch=x64    --prune=true --out=out/win64  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
-    "package-linux": "electron-packager  . boinctasks-js --executableName=boinctasks-js --ignore=^/private --ignore=^/out --ignore=^/dist --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=appicons/icons/png/512x512.png --overwrite --asar --platform=linux --arch=x64    --prune=true --out=out/linux  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
-    "package-linuxarm": "electron-packager  . boinctasks-js --executableName=boinctasks-js --ignore=^/private --ignore=^/out --ignore=^/dist --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=appicons/icons/png/512x512.png --overwrite --asar --platform=linux --arch=arm64    --prune=true --out=out/linux  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
+    "package-winarm": "electron-packager . boinctasksjs  --executableName=boinctasksjs  --ignore=^/private --ignore=^/out --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=./appicons/icons/win/icon.ico  --overwrite --asar --platform=win32 --arch=arm64  --prune=true --out=out/winarm --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
+    "package-win64": "electron-packager  . boinctasksjs  --executableName=boinctasksjs  --ignore=^/private --ignore=^/out --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=./appicons/icons/win/icon.ico  --overwrite --asar --platform=win32 --arch=x64 --prune=true  --out=out/win64  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
+    "package-linux": "electron-packager  . boinctasks-js --executableName=boinctasks-js --ignore=^/private --ignore=^/out --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=appicons/icons/png/512x512.png --overwrite --asar --platform=linux --arch=x64    --prune=true --out=out/linux  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
+    "package-linuxarm": "electron-packager  . boinctasks-js --executableName=boinctasks-js --ignore=^/private --ignore=^/out --ignore=^/download --ignore=how-to --ignore=^/snap --ignore=^/.vscode --icon=appicons/icons/png/512x512.png --overwrite --asar --platform=linux --arch=arm64    --prune=true --out=out/linux  --appCopyright=\"(c) 2021-2026 eFMer\" --version-string.CompanyName=eFMer --version-string.ProductName=BoincTasks Js",
     "start": "electron-forge start",
     "package": "electron-forge package",
     "makeU": "electron-forge make --arch=universal ",
@@ -90,7 +89,8 @@
       "!download",
       "!how-to",
       "!snap",
-      "!private"
+      "!private",
+      "!build"
     ]
   },
   "repository": {
@@ -115,7 +115,7 @@
   },
   "dependencies": {
     "highcharts": "^13.1.1",
-    "nodemailer": "^10.6.6",
+    "nodemailer": "^10.6.7",
     "sortablejs": "^1.15.7",
     "xml2js": "^0.6.2"
   },
@@ -147,7 +147,7 @@
           "how-to",
           "snap",
           "private",
-          "dist"
+          "build"
         ]
       },
       "makers": [

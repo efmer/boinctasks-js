@@ -1,7 +1,7 @@
 [Setup]
 AppName=BoincTasks Js
-AppVerName=BoincTasks Js by eFMer V 3.0.0
-AppVersion=3.0.0
+AppVerName=BoincTasks Js by eFMer V 3.1.0
+AppVersion=3.1.0
 WizardStyle=modern
 AppPublisher=eFMer
 AppPublisherURL=https://efmer.com/
@@ -44,10 +44,6 @@ Source: out\winarm\boinctasksjs-win32-arm64\resources\*.*; DestDir: {app}\resour
 Source: out\win64\boinctasksjs-win32-x64\*.*; DestDir: {app}; Check: InstallX64; Flags: solidbreak
 Source: out\win64\boinctasksjs-win32-x64\locales\*.*; DestDir: {app}\locales\;
 Source: out\win64\boinctasksjs-win32-x64\resources\*.*; DestDir: {app}\resources\ ;
-;X86
-Source: out\win32\boinctasksjs-win32-ia32\*.*; DestDir: {app}; Check: InstallOtherArch; Flags: solidbreak
-Source: out\win32\boinctasksjs-win32-ia32\locales\*.*; DestDir: {app}\locales\;
-Source: out\win32\boinctasksjs-win32-ia32\resources\*.*; DestDir: {app}\resources\ ;
 ;Common
 Source: boinctasks_licence.txt; DestDir: {app};Flags: solidbreak
 Source: appicons\icons\win\icon.ico; DestDir: {app};

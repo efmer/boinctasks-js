@@ -26,6 +26,8 @@ const windowsState = new WindowsState();
 const ReadWrite  = require('../functions/readwrite');
 const readWrite = new ReadWrite();
 
+const nodemailer = require("nodemailer");
+
 const {BrowserWindow} = require('electron');
 
 let gChildSettingsEmail = null;
@@ -195,7 +197,6 @@ function testEmail(gb,item)
 
 function sendEmail(rules, eSubject, eBody, bDebug)
 {
-    let nodemailer = require('nodemailer');
     let transporter = null;
     try {
         let email = rules.email.email;
