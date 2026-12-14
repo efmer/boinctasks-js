@@ -72,17 +72,6 @@ class MessageItems
 
                 this.msgTable.push(messageItem);
                 bAdd = true;
-                if (i == len-1) // check only the last one
-                {
-                    // check if the last previous entry has the same time stamp
-                    // if not rebuild.
-                    if (!this.checkValidTimestamp(con))
-                    {
-                        this.msgTable = [];
-                        con.messages = null;
-                        return null;  
-                    }
-                }
                 con.msgSeqnoAdded = seqno;
                 con.msgSeqnoAddedTime = time;                
             }
@@ -119,6 +108,7 @@ class MessageItems
             }        
 
             con.msgSeqnoHigh = seqno;
+            return this;
         } catch (error) {
             logging.logError('Messages,add', error);             
             return null;
@@ -130,21 +120,6 @@ class MessageItems
         return this.messagesTable;
     } 
 
-    checkValidTimestamp(con)
-    {
-        let sLen = this.msgTable.length;
-        for (let s=1;s<sLen;s++)
-        {
-            if (this.msgTable[s].seqno == con.msgSeqnoAdded)
-            {
-                if (this.msgTable[s].time != con.msgSeqnoAddedTime)
-                {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
 }
 class Messages{
     getMessages(con)
@@ -172,7 +147,7 @@ class Messages{
             {
                 let seqno = con.msgSeqnoHigh;
                 seqno--;    // have at least one result
-                if (seqno < 1) seqno = 1;
+                if (seqno < 0) seqno = 0;
                 request = "<get_messages><seqno>" + seqno + "</seqno></get_messages>";           
             }
             functions.sendRequest(con.client_socket, request);            
@@ -215,16 +190,22 @@ function messagesData()
         {
             if (messages.msg.length > 0)
             {
-                let seq = parseInt(messages.msg[0].seqno);
-                if (seq != 1)   // 1 is not a dummy.
+                if (this.messages != null)
                 {
-                    messages.msg.splice(0,1);   // the first one is a dummy to ensure there are always messages.
+                    let seq = parseInt(messages.msg[0].seqno);
+                    let time = parseInt(messages.msg[0].time);
+                    if (seq != this.msgSeqnoAdded || time != this.msgSeqnoAddedTime)
+                    {
+                        this.messages = null;
+                        this.mode = "OK";
+                        return;
+                    }
+                    messages.msg.splice(0,1);   // The cached message matches.
                 }
                 if (messages.msg.length > 0)
                 {
                     let messageItems = new MessageItems();
-                    messageItems.add(this, messages);
-                    this.messages = messageItems;
+                    this.messages = messageItems.add(this, messages);
                 }
             }
         }       
